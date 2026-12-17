@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournoi Ramadan 2027 – Suivi des Réservations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#2b9488',
+              dark: '#22776d',
+              tint: '#edf7f6',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #fafafa;
+      color: #18181b;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle scrollbar for data tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fafafa;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a1a1aa;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-zinc-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-baseline gap-3 min-w-0">
+        <h1 class="text-sm font-semibold tracking-tight text-zinc-900 truncate">
+          Tournoi Ramadan 2027
+        </h1>
+        <span class="hidden sm:inline text-xs text-zinc-400 tabular whitespace-nowrap">
+          07/02 – 08/03 · 21:00–23:00
+        </span>
+        <!-- Subtle Cloud Sync Status Indicator -->
+        <span
+          id="sync-status"
+          class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 text-[11px] font-medium text-zinc-500 whitespace-nowrap"
+          title="État de synchronisation"
+        >
+          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+          <span id="sync-label">Connexion…</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="btn-open-venues"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 10h.01M15 10h.01M9 14h.01M15 14h.01" />
+          </svg>
+          <span class="hidden md:inline">Établissements</span>
+        </button>
+
+        <button
+          id="btn-backup-json"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition cursor-pointer"
+          title="Télécharger une sauvegarde JSON"
+        >
+          <span class="hidden sm:inline">Backup</span>
+          <span class="sm:hidden">JSON</span>
+        </button>
+
+        <button
+          id="btn-restore-json"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition cursor-pointer"
+          title="Restaurer depuis un fichier JSON"
+        >
+          <span class="hidden sm:inline">Restore</span>
+          <span class="sm:hidden">Rest.</span>
+        </button>
+        <input id="input-restore-json" type="file" accept="application/json,.json" class="hidden" />
+
+        <button
+          id="btn-export-csv"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-zinc-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          <span class="hidden sm:inline">Exporter CSV</span>
+          <span class="sm:hidden">CSV</span>
+        </button>
+
+        <button
+          id="btn-reset"
+          type="button"
+          class="inline-flex items-center px-2.5 py-1.5 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition cursor-pointer"
+          title="Réinitialiser le planning"
+        >
+          <span class="hidden sm:inline">Réinitialiser</span>
+          <span class="sm:hidden">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-4">
+
+    <!-- Compact Flat Summary Strip -->
+    <section
+      aria-label="Synthèse"
+      class="bg-white border border-zinc-200 rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 grid grid-cols-1 lg:grid-cols-12"
+    >
+      <!-- Metric 1: Heures réservées -->
+      <div class="px-4 py-3 lg:col-span-2 flex flex-col justify-center">
+        <span class="text-[11px] font-medium text-zinc-500">Heures réservées</span>
+        <div class="mt-0.5 text-lg font-semibold text-zinc-900 tabular">
+          <span id="kpi-reserved">32</span><span class="text-xs font-normal text-zinc-400"> / 60 h</span>
+        </div>
+      </div>
+
+      <!-- Metric 2: Restant -->
+      <div class="px-4 py-3 lg:col-span-2 flex flex-col justify-center">
+        <span class="text-[11px] font-medium text-zinc-500">Restant</span>
+        <div class="mt-0.5 text-lg font-semibold text-zinc-900 tabular">
+          <span id="kpi-remaining">28</span><span class="text-xs font-normal text-zinc-400"> h</span>
+        </div>
+      </div>
+
+      <!-- Metric 3: Couverture -->
+      <div class="px-4 py-3 lg:col-span-3 flex flex-col justify-center">
+        <div class="flex items-baseline justify-between">
+          <span class="text-[11px] font-medium text-zinc-500">Couverture</span>
+          <span id="kpi-pct" class="text-xs font-semibold text-[#2b9488] tabular">53.3%</span>
+        </div>
+        <div class="mt-2 w-full h-1 bg-zinc-100 rounded-full overflow-hidden">
+          <div
+            id="kpi-bar"
+            class="h-full bg-[#2b9488] rounded-full transition-all duration-200"
+            style="width: 53.33%"
+          ></div>
+        </div>
+        <div class="mt-1.5 text-[11px] text-zinc-400 tabular" id="kpi-states-line">
+          12 complets · 8 partiels · 10 non réservés
+        </div>
+      </div>
+
+      <!-- Metric 4: Breakdown per établissement -->
+      <div class="px-4 py-3 lg:col-span-5 flex flex-col justify-center">
+        <span class="text-[11px] font-medium text-zinc-500 mb-1.5">Par établissement</span>
+        <div id="venue-breakdown" class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & View Bar -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- Left: Segmented status tabs -->
+      <div class="inline-flex items-center p-0.5 bg-zinc-100 border border-zinc-200 rounded-md w-fit overflow-x-auto max-w-full" role="tablist">
+        <button data-status="Tous" class="status-tab px-2.5 py-1 rounded text-xs font-medium bg-white text-zinc-900 border border-zinc-200/80 transition cursor-pointer whitespace-nowrap tabular">
+          Tous (<span id="count-all">30</span>)
+        </button>
+        <button data-status="Complet" class="status-tab px-2.5 py-1 rounded text-xs font-medium text-zinc-600 hover:text-zinc-900 border border-transparent transition cursor-pointer whitespace-nowrap tabular">
+          Complet (<span id="count-complet">12</span>)
+        </button>
+        <button data-status="Partiel" class="status-tab px-2.5 py-1 rounded text-xs font-medium text-zinc-600 hover:text-zinc-900 border border-transparent transition cursor-pointer whitespace-nowrap tabular">
+          Partiel (<span id="count-partiel">8</span>)
+        </button>
+        <button data-status="Non réservé" class="status-tab px-2.5 py-1 rounded text-xs font-medium text-zinc-600 hover:text-zinc-900 border border-transparent transition cursor-pointer whitespace-nowrap tabular">
+          Non réservé (<span id="count-non">10</span>)
+        </button>
+      </div>
+
+      <!-- Right: Venue filter, Search, View switch -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select
+          id="filter-venue"
+          aria-label="Filtrer par établissement"
+          class="px-2.5 py-1.5 rounded-md text-xs bg-white border border-zinc-200 text-zinc-700 focus:outline-none focus:border-[#2b9488]"
+        >
+          <option value="ALL">Tous les établissements</option>
+        </select>
+
+        <div class="relative flex-1 sm:flex-none">
+          <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Rechercher..."
+            class="w-full sm:w-44 pl-8 pr-2.5 py-1.5 rounded-md text-xs bg-white border border-zinc-200 text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#2b9488]"
+          />
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex items-center p-0.5 bg-zinc-100 border border-zinc-200 rounded-md" role="group" aria-label="Mode d'affichage">
+          <button
+            id="view-table"
+            type="button"
+            class="px-2.5 py-1 rounded text-xs font-medium bg-white text-zinc-900 border border-zinc-200/80 transition cursor-pointer"
+          >
+            Tableau
+          </button>
+          <button
+            id="view-calendar"
+            type="button"
+            class="px-2.5 py-1 rounded text-xs font-medium text-zinc-600 hover:text-zinc-900 border border-transparent transition cursor-pointer"
+          >
+            Calendrier
+          </button>
+          <button
+            id="view-synthese"
+            type="button"
+            class="px-2.5 py-1 rounded text-xs font-medium text-zinc-600 hover:text-zinc-900 border border-transparent transition cursor-pointer"
+          >
+            Synthèse
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Data Table View -->
+    <section id="table-container" class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium text-zinc-500">
+              <th class="px-4 py-2.5 whitespace-nowrap">Date</th>
+              <th class="px-4 py-2.5 whitespace-nowrap">Jour</th>
+              <th class="px-4 py-2.5 whitespace-nowrap">Établissement</th>
+              <th class="px-4 py-2.5 whitespace-nowrap text-center tabular">21:00–22:00</th>
+              <th class="px-4 py-2.5 whitespace-nowrap text-center tabular">22:00–23:00</th>
+              <th class="px-4 py-2.5 whitespace-nowrap text-right">Total</th>
+              <th class="px-4 py-2.5 whitespace-nowrap">État</th>
+              <th class="px-4 py-2.5 min-w-[160px]">Note</th>
+              <th class="px-4 py-2.5 w-14 text-right"></th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-zinc-200/70 text-xs">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <div id="table-empty" class="hidden py-10 text-center text-xs text-zinc-500">
+        Aucune journée ne correspond aux filtres actifs.
+      </div>
+    </section>
+
+    <!-- Compact 7-Column Calendar View -->
+    <section id="calendar-container" class="hidden bg-white border border-zinc-200 rounded-lg overflow-hidden">
+      <div class="grid grid-cols-7 border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-medium text-zinc-500 text-center">
+        <div class="py-2">Lun</div>
+        <div class="py-2">Mar</div>
+        <div class="py-2">Mer</div>
+        <div class="py-2">Jeu</div>
+        <div class="py-2">Ven</div>
+        <div class="py-2">Sam</div>
+        <div class="py-2">Dim</div>
+      </div>
+      <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-zinc-200/70">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Synthèse View (mirrors Excel Synthèse sheet) -->
+    <section id="synthese-container" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <!-- Table 1: Synthèse des réservations -->
+        <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-zinc-200 bg-zinc-50/70 flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-zinc-900">Synthèse des réservations</h2>
+            <span class="text-[11px] text-zinc-400 tabular">21:00–23:00</span>
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <tbody class="divide-y divide-zinc-200/70">
+              <tr>
+                <td class="px-4 py-2.5 text-zinc-600">Période</td>
+                <td id="syn-periode" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">07/02/2027 – 08/03/2027</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 text-zinc-600">Nombre de jours</td>
+                <td id="syn-jours" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">30</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 text-zinc-600">Heures nécessaires</td>
+                <td id="syn-necessaires" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">60 h</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 text-zinc-600">Heures réservées</td>
+                <td id="syn-reservees" class="px-4 py-2.5 text-right font-semibold text-[#22776d] tabular">32 h</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 text-zinc-600">Heures restant à réserver</td>
+                <td id="syn-restantes" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">28 h</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 text-zinc-600 align-middle">Taux de couverture</td>
+                <td class="px-4 py-2.5 text-right">
+                  <div class="flex items-center justify-end gap-2.5">
+                    <div class="w-24 sm:w-32 h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+                      <div id="syn-couverture-bar" class="h-full bg-[#2b9488] rounded-full transition-all duration-200" style="width: 53.33%"></div>
+                    </div>
+                    <span id="syn-couverture-pct" class="font-semibold text-[#2b9488] tabular w-12 text-right">53.3%</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Table 2: Répartition par établissement -->
+          <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-zinc-200 bg-zinc-50/70">
+              <h2 class="text-xs font-semibold text-zinc-900">Répartition par établissement</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-zinc-200 bg-zinc-50/40 text-[11px] font-medium text-zinc-500">
+                    <th class="px-4 py-2">Établissement</th>
+                    <th class="px-4 py-2 text-right whitespace-nowrap">Heures réservées</th>
+                    <th class="px-4 py-2 text-right whitespace-nowrap">Part (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="syn-venues-body" class="divide-y divide-zinc-200/70">
+                  <!-- Populated dynamically -->
+                </tbody>
+                <tfoot>
+                  <tr class="border-t border-zinc-200 bg-zinc-50/70 font-semibold text-zinc-900">
+                    <td class="px-4 py-2.5">TOTAL</td>
+                    <td id="syn-venues-total-h" class="px-4 py-2.5 text-right tabular">32 h</td>
+                    <td id="syn-venues-total-pct" class="px-4 py-2.5 text-right tabular">100.0%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Table 3: État des jours -->
+          <div class="bg-white border border-zinc-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-zinc-200 bg-zinc-50/70">
+              <h2 class="text-xs font-semibold text-zinc-900">État des jours</h2>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-zinc-200 bg-zinc-50/40 text-[11px] font-medium text-zinc-500">
+                  <th class="px-4 py-2">État</th>
+                  <th class="px-4 py-2 text-right whitespace-nowrap">Jours</th>
+                  <th class="px-4 py-2 text-right whitespace-nowrap">Part (%)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200/70">
+                <tr>
+                  <td class="px-4 py-2.5 text-zinc-800">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-[#2b9488]"></span>
+                      Complet <span class="text-zinc-400">(2h réservées)</span>
+                    </span>
+                  </td>
+                  <td id="syn-state-complet-n" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">12</td>
+                  <td id="syn-state-complet-pct" class="px-4 py-2.5 text-right text-zinc-500 tabular">40.0%</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 text-zinc-800">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                      Partiel <span class="text-zinc-400">(1h réservée)</span>
+                    </span>
+                  </td>
+                  <td id="syn-state-partiel-n" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">8</td>
+                  <td id="syn-state-partiel-pct" class="px-4 py-2.5 text-right text-zinc-500 tabular">26.7%</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 text-zinc-800">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                      Non réservé <span class="text-zinc-400">(0h réservée)</span>
+                    </span>
+                  </td>
+                  <td id="syn-state-non-n" class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">10</td>
+                  <td id="syn-state-non-pct" class="px-4 py-2.5 text-right text-zinc-500 tabular">33.3%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend line matching Excel -->
+      <p class="text-[11px] text-zinc-500 px-1">
+        Légende : vert = journée entièrement réservée | jaune = réservation partielle | rouge = aucune réservation.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Edit Day Modal -->
+  <div
+    id="edit-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/30"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-zinc-200 rounded-lg w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900">Éditer la journée</h2>
+          <p id="edit-subtitle" class="text-xs text-zinc-500 tabular mt-0.5">—</p>
+        </div>
+        <button id="edit-close" type="button" class="text-zinc-400 hover:text-zinc-700 p-1 rounded cursor-pointer" aria-label="Fermer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Établissement + Inline Add -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="edit-venue" class="text-xs font-medium text-zinc-700">Établissement</label>
+            <button
+              id="btn-toggle-inline-venue"
+              type="button"
+              class="text-[11px] font-medium text-[#2b9488] hover:text-[#22776d] cursor-pointer"
+            >
+              + Ajouter
+            </button>
+          </div>
+          <select
+            id="edit-venue"
+            class="w-full px-2.5 py-2 rounded-md text-xs bg-white border border-zinc-200 text-zinc-900 focus:outline-none focus:border-[#2b9488]"
+          ></select>
+
+          <div id="inline-add-venue-row" class="hidden mt-2 flex gap-2">
+            <input
+              id="inline-add-venue-input"
+              type="text"
+              placeholder="Nom de l'établissement"
+              class="flex-1 px-2.5 py-1.5 rounded-md text-xs bg-white border border-zinc-200 text-zinc-900 focus:outline-none focus:border-[#2b9488]"
+            />
+            <button
+              id="inline-add-venue-save"
+              type="button"
+              class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#2b9488] text-white hover:bg-[#22776d] cursor-pointer"
+            >
+              Ajouter
+            </button>
+          </div>
+        </div>
+
+        <!-- Slot Toggles -->
+        <div>
+          <span class="block text-xs font-medium text-zinc-700 mb-1.5">Créneaux (21:00–23:00)</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label id="edit-slot1-card" class="flex items-center justify-between px-3 py-2.5 rounded-md border border-zinc-200 cursor-pointer select-none">
+              <span class="text-xs font-medium text-zinc-900 tabular">21:00–22:00</span>
+              <input id="edit-slot1" type="checkbox" class="w-4 h-4 accent-[#2b9488] cursor-pointer" />
+            </label>
+            <label id="edit-slot2-card" class="flex items-center justify-between px-3 py-2.5 rounded-md border border-zinc-200 cursor-pointer select-none">
+              <span class="text-xs font-medium text-zinc-900 tabular">22:00–23:00</span>
+              <input id="edit-slot2" type="checkbox" class="w-4 h-4 accent-[#2b9488] cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div>
+          <label for="edit-note" class="block text-xs font-medium text-zinc-700 mb-1">Note / Observation</label>
+          <input
+            id="edit-note"
+            type="text"
+            placeholder="Ex: Confirmé par téléphone"
+            class="w-full px-2.5 py-2 rounded-md text-xs bg-white border border-zinc-200 text-zinc-900 focus:outline-none focus:border-[#2b9488]"
+          />
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <span class="text-zinc-500">État résultant</span>
+          <span id="edit-status-preview" class="px-2 py-0.5 rounded text-[11px] font-medium border"></span>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-zinc-50 border-t border-zinc-200 flex items-center justify-end gap-2">
+        <button id="edit-cancel" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 cursor-pointer">
+          Annuler
+        </button>
+        <button id="edit-save" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-[#2b9488] text-white hover:bg-[#22776d] cursor-pointer">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Venue Manager Modal -->
+  <div
+    id="venues-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/30"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-zinc-200 rounded-lg w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900">Établissements</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">Ajouter ou supprimer des lieux de réservation.</p>
+        </div>
+        <button id="venues-close" type="button" class="text-zinc-400 hover:text-zinc-700 p-1 rounded cursor-pointer" aria-label="Fermer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Add new venue form -->
+        <div class="flex gap-2">
+          <input
+            id="new-venue-input"
+            type="text"
+            placeholder="Nouvel établissement (ex: LYCÉE AL FARABI)"
+            class="flex-1 px-2.5 py-1.5 rounded-md text-xs bg-white border border-zinc-200 text-zinc-900 focus:outline-none focus:border-[#2b9488]"
+          />
+          <button
+            id="btn-add-venue"
+            type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#2b9488] text-white hover:bg-[#22776d] cursor-pointer whitespace-nowrap"
+          >
+            Ajouter
+          </button>
+        </div>
+        <p id="venue-error" class="hidden text-[11px] text-rose-700"></p>
+
+        <!-- Managed venues list -->
+        <div id="venues-list" class="border border-zinc-200 rounded-md divide-y divide-zinc-200 max-h-64 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-zinc-50 border-t border-zinc-200 flex items-center justify-end">
+        <button id="venues-done" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div
+    id="reset-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-900/30"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-zinc-200 rounded-lg w-full max-w-sm p-4">
+      <h2 class="text-sm font-semibold text-zinc-900">Réinitialiser le planning ?</h2>
+      <p class="text-xs text-zinc-500 mt-1.5 leading-relaxed">
+        Les modifications locales et les établissements personnalisés seront remplacés par les données initiales du tournoi (32h réservées / 28h libres).
+      </p>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="reset-cancel" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:bg-zinc-100 cursor-pointer">
+          Annuler
+        </button>
+        <button id="reset-confirm" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Venue Confirmation Modal -->
+  <div
+    id="delete-venue-modal"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-zinc-900/30"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-zinc-200 rounded-lg w-full max-w-sm p-4">
+      <h2 class="text-sm font-semibold text-zinc-900">Supprimer l'établissement ?</h2>
+      <p id="delete-venue-message" class="text-xs text-zinc-500 mt-1.5 leading-relaxed"></p>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="delete-venue-cancel" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:bg-zinc-100 cursor-pointer">
+          Annuler
+        </button>
+        <button id="delete-venue-confirm" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium bg-rose-700 text-white hover:bg-rose-800 cursor-pointer">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-4 right-4 z-[70] hidden px-3 py-2 rounded-md border border-zinc-200 bg-white text-xs font-medium text-zinc-800"
+    role="status"
+  ></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_VENUES = ['LYCÉE IBN ROCHD', 'LYCÉE CHAHID IMMIK'];
+
+    const INITIAL_SCHEDULE = [
+      { date: '2027-02-07', day: 'dim', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-08', day: 'lun', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-09', day: 'mar', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-02-10', day: 'mer', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-11', day: 'jeu', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-02-12', day: 'ven', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-13', day: 'sam', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-02-14', day: 'dim', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-02-15', day: 'lun', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-02-16', day: 'mar', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-02-17', day: 'mer', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-18', day: 'jeu', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-02-19', day: 'ven', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-20', day: 'sam', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-02-21', day: 'dim', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-02-22', day: 'lun', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-23', day: 'mar', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-02-24', day: 'mer', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-25', day: 'jeu', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-02-26', day: 'ven', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-02-27', day: 'sam', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-02-28', day: 'dim', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-03-01', day: 'lun', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: true, note: '' },
+      { date: '2027-03-02', day: 'mar', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-03-03', day: 'mer', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-03-04', day: 'jeu', venue: 'LYCÉE IBN ROCHD', slot1: true, slot2: false, note: '' },
+      { date: '2027-03-05', day: 'ven', venue: 'LYCÉE CHAHID IMMIK', slot1: true, slot2: true, note: '' },
+      { date: '2027-03-06', day: 'sam', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-03-07', day: 'dim', venue: null, slot1: false, slot2: false, note: '' },
+      { date: '2027-03-08', day: 'lun', venue: null, slot1: false, slot2: false, note: '' },
+    ];
+
+    // App state (pre-seeded immediately so UI is responsive right away)
+    let schedule = INITIAL_SCHEDULE.map((d) => ({ ...d }));
+    let venues = [...DEFAULT_VENUES];
+    let lastUsedVenue = DEFAULT_VENUES[0];
+    let filterStatus = 'Tous';
+    let filterVenue = 'ALL';
+    let searchQuery = '';
+    let viewMode = 'table'; // 'table' | 'calendar' | 'synthese'
+    let editingDate = null;
+    let pendingDeleteVenue = null;
+
+    // Firebase state
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let stateDocRef = null;
+    let unsubscribeSnapshot = null;
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const pill = document.getElementById('sync-status');
+      if (!dot || !label || !pill) return;
+
+      label.textContent = text;
+      dot.className = 'w-1.5 h-1.5 rounded-full';
+      pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] font-medium whitespace-nowrap';
+
+      if (mode === 'synced') {
+        dot.classList.add('bg-[#2b9488]');
+        pill.classList.add('border-[#cbe6e2]', 'bg-[#edf7f6]', 'text-[#22776d]');
+      } else if (mode === 'syncing') {
+        dot.classList.add('bg-amber-500', 'animate-pulse');
+        pill.classList.add('border-[#f3e1b4]', 'bg-[#fef9ec]', 'text-[#9a6700]');
+      } else {
+        dot.classList.add('bg-rose-500');
+        pill.classList.add('border-[#f5d0ce]', 'bg-[#fef2f2]', 'text-[#b42318]');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncStatus('offline', 'Hors ligne');
+          return;
+        }
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        setSyncStatus('syncing', 'Connexion…');
+
+        // RULE 3: Authenticate before any Firestore operation
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          setSyncStatus('offline', 'Hors ligne');
+          return;
+        }
+
+        // RULE 1: Strict public data path for cross-device sync
+        stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'ramadan_2027_state', 'main');
+
+        // Seed initial document if missing
+        const snap = await getDoc(stateDocRef);
+        if (!snap.exists()) {
+          await setDoc(stateDocRef, {
+            schedule: INITIAL_SCHEDULE,
+            venues: DEFAULT_VENUES,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+
+        // Real-time listener with mandatory error callback
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        unsubscribeSnapshot = onSnapshot(
+          stateDocRef,
+          (docSnap) => {
+            if (!docSnap.exists()) return;
+            const data = docSnap.data();
+            if (Array.isArray(data.venues)) {
+              venues = data.venues;
+            }
+            if (Array.isArray(data.schedule) && data.schedule.length === 30) {
+              schedule = data.schedule;
+            }
+            setSyncStatus('synced', navigator.onLine ? 'Synchronisé' : 'Hors ligne');
+            renderAll();
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            setSyncStatus('offline', 'Hors ligne');
+            showToast('Connexion cloud interrompue.');
+          }
+        );
+
+        onAuthStateChanged(auth, (u) => {
+          currentUser = u;
+        });
+      } catch (err) {
+        console.error('Cloud init error:', err);
+        setSyncStatus('offline', 'Hors ligne');
+      }
+    }
+
+    async function saveState() {
+      if (!currentUser || !stateDocRef) {
+        setSyncStatus('offline', 'Hors ligne');
+        return;
+      }
+      setSyncStatus('syncing', 'Sync…');
+      try {
+        await setDoc(stateDocRef, {
+          schedule,
+          venues,
+          updatedAt: new Date().toISOString(),
+        });
+        setSyncStatus('synced', 'Synchronisé');
+      } catch (e) {
+        console.error('Cloud save failed:', e);
+        setSyncStatus('offline', 'Erreur sync');
+        showToast('Impossible de sauvegarder (hors ligne).');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeVenueName(name) {
+      return name.trim().replace(/\s+/g, ' ').toUpperCase();
+    }
+
+    function formatDateShort(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}`;
+    }
+
+    function formatDateFull(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getDayMeta(item) {
+      const hours = (item.slot1 ? 1 : 0) + (item.slot2 ? 1 : 0);
+      let status = 'Non réservé';
+      if (hours === 2) status = 'Complet';
+      else if (hours === 1) status = 'Partiel';
+      return { hours, remaining: 2 - hours, status };
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Complet') return 'bg-[#edf7f6] text-[#22776d] border-[#cbe6e2]';
+      if (status === 'Partiel') return 'bg-[#fef9ec] text-[#9a6700] border-[#f3e1b4]';
+      return 'bg-[#fef2f2] text-[#b42318] border-[#f5d0ce]';
+    }
+
+    function getVenueHoursMap() {
+      const map = {};
+      venues.forEach((v) => { map[v] = 0; });
+      schedule.forEach((item) => {
+        const { hours } = getDayMeta(item);
+        if (hours > 0 && item.venue) {
+          map[item.venue] = (map[item.venue] || 0) + hours;
+        }
+      });
+      return map;
+    }
+
+    function addVenue(rawName) {
+      const name = normalizeVenueName(rawName);
+      if (!name) return { ok: false, error: 'Veuillez saisir un nom.' };
+      if (venues.includes(name)) return { ok: false, error: 'Cet établissement existe déjà.' };
+      venues.push(name);
+      lastUsedVenue = name;
+      renderAll();
+      saveState();
+      return { ok: true, name };
+    }
+
+    function deleteVenue(name) {
+      venues = venues.filter((v) => v !== name);
+      schedule.forEach((item) => {
+        if (item.venue === name) {
+          item.venue = null;
+        }
+      });
+      if (filterVenue === name) filterVenue = 'ALL';
+      if (lastUsedVenue === name) lastUsedVenue = venues[0] || null;
+      renderAll();
+      saveState();
+    }
+
+    function renderSummary() {
+      let totalReserved = 0;
+      let cComplet = 0;
+      let cPartiel = 0;
+      let cNon = 0;
+
+      schedule.forEach((item) => {
+        const m = getDayMeta(item);
+        totalReserved += m.hours;
+        if (m.status === 'Complet') cComplet++;
+        else if (m.status === 'Partiel') cPartiel++;
+        else cNon++;
+      });
+
+      const remaining = 60 - totalReserved;
+      const pct = ((totalReserved / 60) * 100).toFixed(1);
+
+      document.getElementById('kpi-reserved').textContent = totalReserved;
+      document.getElementById('kpi-remaining').textContent = remaining;
+      document.getElementById('kpi-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-bar').style.width = `${pct}%`;
+      document.getElementById('kpi-states-line').textContent = `${cComplet} complets · ${cPartiel} partiels · ${cNon} non réservés`;
+
+      document.getElementById('count-all').textContent = schedule.length;
+      document.getElementById('count-complet').textContent = cComplet;
+      document.getElementById('count-partiel').textContent = cPartiel;
+      document.getElementById('count-non').textContent = cNon;
+
+      // Venue breakdown
+      const venueMap = getVenueHoursMap();
+      const breakdownEl = document.getElementById('venue-breakdown');
+      breakdownEl.innerHTML = '';
+      const entries = Object.entries(venueMap);
+      if (entries.length === 0) {
+        breakdownEl.innerHTML = '<span class="text-zinc-400">Aucun établissement</span>';
+      } else {
+        entries.forEach(([vName, hrs]) => {
+          const span = document.createElement('span');
+          span.className = 'inline-flex items-center gap-1.5 text-zinc-700';
+          span.innerHTML = `
+            <span class="truncate max-w-[160px]" title="${escapeHtml(vName)}">${escapeHtml(vName)}</span>
+            <span class="tabular font-semibold text-zinc-900 bg-zinc-100 border border-zinc-200 px-1.5 py-0.2 rounded text-[11px]">${hrs}h</span>
+          `;
+          breakdownEl.appendChild(span);
+        });
+      }
+
+      // Sync filter dropdown
+      const filterSelect = document.getElementById('filter-venue');
+      const prev = filterVenue;
+      filterSelect.innerHTML = '<option value="ALL">Tous les établissements</option>';
+      venues.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        filterSelect.appendChild(opt);
+      });
+      const noneOpt = document.createElement('option');
+      noneOpt.value = 'NONE';
+      noneOpt.textContent = 'Non assigné';
+      filterSelect.appendChild(noneOpt);
+
+      if ([...filterSelect.options].some((o) => o.value === prev)) {
+        filterSelect.value = prev;
+      } else {
+        filterVenue = 'ALL';
+        filterSelect.value = 'ALL';
+      }
+    }
+
+    function getFilteredSchedule() {
+      const q = searchQuery.trim().toLowerCase();
+      return schedule.filter((item) => {
+        const meta = getDayMeta(item);
+        if (filterStatus !== 'Tous' && meta.status !== filterStatus) return false;
+        if (filterVenue === 'NONE' && item.venue) return false;
+        if (filterVenue !== 'ALL' && filterVenue !== 'NONE' && item.venue !== filterVenue) return false;
+        if (q) {
+          const hay = [
+            item.date,
+            formatDateFull(item.date),
+            item.day,
+            item.venue || '',
+            item.note || '',
+            meta.status,
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function toggleSlotInline(dateStr, slotKey) {
+      const item = schedule.find((d) => d.date === dateStr);
+      if (!item) return;
+
+      const nextVal = !item[slotKey];
+      item[slotKey] = nextVal;
+
+      if (nextVal && !item.venue) {
+        if (lastUsedVenue && venues.includes(lastUsedVenue)) {
+          item.venue = lastUsedVenue;
+        } else if (venues.length > 0) {
+          item.venue = venues[0];
+        }
+      }
+
+      if (!item.slot1 && !item.slot2) {
+        item.venue = null;
+      }
+
+      if (item.venue) lastUsedVenue = item.venue;
+      renderAll();
+      saveState();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      const empty = document.getElementById('table-empty');
+      const rows = getFilteredSchedule();
+
+      tbody.innerHTML = '';
+      if (rows.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      rows.forEach((item) => {
+        const meta = getDayMeta(item);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-zinc-50/70 transition';
+
+        const pill1 = item.slot1
+          ? 'bg-[#2b9488] text-white border-[#2b9488]'
+          : 'bg-white text-zinc-400 border-zinc-200 hover:border-zinc-400 hover:text-zinc-600';
+        const pill2 = item.slot2
+          ? 'bg-[#2b9488] text-white border-[#2b9488]'
+          : 'bg-white text-zinc-400 border-zinc-200 hover:border-zinc-400 hover:text-zinc-600';
+
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-medium text-zinc-900 tabular whitespace-nowrap">${formatDateFull(item.date)}</td>
+          <td class="px-4 py-2.5 text-zinc-500 capitalize whitespace-nowrap">${item.day}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap ${item.venue ? 'text-zinc-800 font-medium' : 'text-zinc-300'}">
+            ${item.venue ? escapeHtml(item.venue) : '—'}
+          </td>
+          <td class="px-4 py-2.5 text-center whitespace-nowrap">
+            <button
+              type="button"
+              data-toggle="${item.date}"
+              data-slot="slot1"
+              class="px-2.5 py-1 rounded border text-[11px] font-medium tabular transition cursor-pointer ${pill1}"
+            >
+              ${item.slot1 ? 'Réservé' : 'Libre'}
+            </button>
+          </td>
+          <td class="px-4 py-2.5 text-center whitespace-nowrap">
+            <button
+              type="button"
+              data-toggle="${item.date}"
+              data-slot="slot2"
+              class="px-2.5 py-1 rounded border text-[11px] font-medium tabular transition cursor-pointer ${pill2}"
+            >
+              ${item.slot2 ? 'Réservé' : 'Libre'}
+            </button>
+          </td>
+          <td class="px-4 py-2.5 text-right tabular font-medium ${meta.hours > 0 ? 'text-zinc-900' : 'text-zinc-400'} whitespace-nowrap">
+            ${meta.hours}h
+          </td>
+          <td class="px-4 py-2.5 whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 rounded border text-[11px] font-medium ${getStatusBadgeClass(meta.status)}">
+              ${meta.status}
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-zinc-500 max-w-[220px] truncate cursor-pointer hover:text-zinc-800" data-edit="${item.date}" title="${escapeHtml(item.note || 'Cliquer pour modifier')}">
+            ${item.note ? escapeHtml(item.note) : '<span class="text-zinc-300">—</span>'}
+          </td>
+          <td class="px-4 py-2.5 text-right whitespace-nowrap">
+            <button
+              type="button"
+              data-edit="${item.date}"
+              class="text-zinc-400 hover:text-[#2b9488] p-1 rounded cursor-pointer transition"
+              title="Éditer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSlotInline(btn.getAttribute('data-toggle'), btn.getAttribute('data-slot'));
+        });
+      });
+
+      tbody.querySelectorAll('[data-edit]').forEach((el) => {
+        el.addEventListener('click', () => {
+          openEditModal(el.getAttribute('data-edit'));
+        });
+      });
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const leadingEmpty = 6;
+      for (let i = 0; i < leadingEmpty; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'min-h-[84px] bg-zinc-50/50';
+        grid.appendChild(emptyCell);
+      }
+
+      const filteredSet = new Set(getFilteredSchedule().map((d) => d.date));
+
+      schedule.forEach((item) => {
+        const meta = getDayMeta(item);
+        const isMatch = filteredSet.has(item.date);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `min-h-[84px] p-2 text-left flex flex-col justify-between transition cursor-pointer hover:bg-zinc-50 ${
+          isMatch ? 'bg-white' : 'bg-zinc-50/60 opacity-40'
+        }`;
+
+        const bar1 = item.slot1 ? 'bg-[#2b9488]' : 'bg-zinc-200';
+        const bar2 = item.slot2 ? 'bg-[#2b9488]' : 'bg-zinc-200';
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[11px] font-semibold text-zinc-900 tabular">${formatDateShort(item.date)}</span>
+            <span class="text-[10px] font-medium tabular ${meta.hours === 2 ? 'text-[#22776d]' : meta.hours === 1 ? 'text-[#9a6700]' : 'text-zinc-400'}">${meta.hours}h</span>
+          </div>
+          <div class="text-[10px] text-zinc-600 truncate w-full my-1" title="${escapeHtml(item.venue || '')}">
+            ${item.venue ? escapeHtml(item.venue) : '<span class="text-zinc-300">—</span>'}
+          </div>
+          <div class="grid grid-cols-2 gap-1 w-full">
+            <div class="h-1.5 rounded-sm ${bar1}" title="21:00–22:00"></div>
+            <div class="h-1.5 rounded-sm ${bar2}" title="22:00–23:00"></div>
+          </div>
+        `;
+
+        cell.addEventListener('click', () => openEditModal(item.date));
+        grid.appendChild(cell);
+      });
+    }
+
+    function renderSynthese() {
+      const nbJours = schedule.length;
+      const heuresNecessaires = nbJours * 2;
+      let heuresReservees = 0;
+      let cComplet = 0;
+      let cPartiel = 0;
+      let cNon = 0;
+
+      schedule.forEach((item) => {
+        const meta = getDayMeta(item);
+        heuresReservees += meta.hours;
+        if (meta.status === 'Complet') cComplet++;
+        else if (meta.status === 'Partiel') cPartiel++;
+        else cNon++;
+      });
+
+      const heuresRestantes = heuresNecessaires - heuresReservees;
+      const pctCouverture = heuresNecessaires > 0 ? (heuresReservees / heuresNecessaires) * 100 : 0;
+
+      // Period dynamic from schedule bounds
+      if (nbJours > 0) {
+        const sortedDates = schedule.map((d) => d.date).sort();
+        document.getElementById('syn-periode').textContent = `${formatDateFull(sortedDates[0])} – ${formatDateFull(sortedDates[sortedDates.length - 1])}`;
+      }
+      document.getElementById('syn-jours').textContent = nbJours;
+      document.getElementById('syn-necessaires').textContent = `${heuresNecessaires} h`;
+      document.getElementById('syn-reservees').textContent = `${heuresReservees} h`;
+      document.getElementById('syn-restantes').textContent = `${heuresRestantes} h`;
+      document.getElementById('syn-couverture-pct').textContent = `${pctCouverture.toFixed(1)}%`;
+      document.getElementById('syn-couverture-bar').style.width = `${pctCouverture.toFixed(2)}%`;
+
+      // Table 2: Répartition par établissement
+      const venueMap = getVenueHoursMap();
+      const venuesBody = document.getElementById('syn-venues-body');
+      venuesBody.innerHTML = '';
+
+      const entries = Object.entries(venueMap);
+      let assignedTotal = 0;
+      if (entries.length === 0) {
+        venuesBody.innerHTML = '<tr><td colspan="3" class="px-4 py-4 text-center text-zinc-400">Aucun établissement enregistré.</td></tr>';
+      } else {
+        entries.forEach(([vName, hrs]) => {
+          assignedTotal += hrs;
+          const share = heuresReservees > 0 ? (hrs / heuresReservees) * 100 : 0;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-zinc-50/70 transition';
+          tr.innerHTML = `
+            <td class="px-4 py-2.5 font-medium text-zinc-800">${escapeHtml(vName)}</td>
+            <td class="px-4 py-2.5 text-right font-medium text-zinc-900 tabular">${hrs} h</td>
+            <td class="px-4 py-2.5 text-right text-zinc-500 tabular">${share.toFixed(1)}%</td>
+          `;
+          venuesBody.appendChild(tr);
+        });
+      }
+      const totalShare = heuresReservees > 0 ? (assignedTotal / heuresReservees) * 100 : 0;
+      document.getElementById('syn-venues-total-h').textContent = `${assignedTotal} h`;
+      document.getElementById('syn-venues-total-pct').textContent = `${totalShare.toFixed(1)}%`;
+
+      // Table 3: État des jours
+      const dayPct = (n) => (nbJours > 0 ? `${((n / nbJours) * 100).toFixed(1)}%` : '0.0%');
+      document.getElementById('syn-state-complet-n').textContent = cComplet;
+      document.getElementById('syn-state-complet-pct').textContent = dayPct(cComplet);
+      document.getElementById('syn-state-partiel-n').textContent = cPartiel;
+      document.getElementById('syn-state-partiel-pct').textContent = dayPct(cPartiel);
+      document.getElementById('syn-state-non-n').textContent = cNon;
+      document.getElementById('syn-state-non-pct').textContent = dayPct(cNon);
+    }
+
+    function renderVenuesModalList() {
+      const list = document.getElementById('venues-list');
+      const map = getVenueHoursMap();
+      list.innerHTML = '';
+
+      if (venues.length === 0) {
+        list.innerHTML = '<div class="px-3 py-4 text-xs text-zinc-400 text-center">Aucun établissement enregistré.</div>';
+        return;
+      }
+
+      venues.forEach((v) => {
+        const hrs = map[v] || 0;
+        const row = document.createElement('div');
+        row.className = 'px-3 py-2.5 flex items-center justify-between gap-2 text-xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-medium text-zinc-900 truncate">${escapeHtml(v)}</div>
+            <div class="text-[11px] text-zinc-400 tabular">${hrs}h assignée${hrs > 1 ? 's' : ''}</div>
+          </div>
+          <button
+            type="button"
+            data-del-venue="${escapeHtml(v)}"
+            class="px-2 py-1 rounded text-[11px] font-medium text-zinc-400 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
+          >
+            Supprimer
+          </button>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-del-venue]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const name = btn.getAttribute('data-del-venue');
+          const hrs = map[name] || 0;
+          pendingDeleteVenue = name;
+          const msg = hrs > 0
+            ? `"${name}" a actuellement ${hrs}h assignée${hrs > 1 ? 's' : ''}. Si vous le supprimez, ces journées passeront en "Non assigné".`
+            : `Voulez-vous vraiment supprimer "${name}" de la liste ?`;
+          document.getElementById('delete-venue-message').textContent = msg;
+          const m = document.getElementById('delete-venue-modal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        });
+      });
+    }
+
+    function populateEditVenueSelect(selectedVenue) {
+      const sel = document.getElementById('edit-venue');
+      sel.innerHTML = '<option value="">Non assigné</option>';
+      venues.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+      sel.value = selectedVenue || '';
+    }
+
+    function openEditModal(dateStr) {
+      const item = schedule.find((d) => d.date === dateStr);
+      if (!item) return;
+      editingDate = dateStr;
+
+      document.getElementById('edit-subtitle').textContent = `${formatDateFull(item.date)} · ${item.day}`;
+      populateEditVenueSelect(item.venue);
+      document.getElementById('edit-slot1').checked = Boolean(item.slot1);
+      document.getElementById('edit-slot2').checked = Boolean(item.slot2);
+      document.getElementById('edit-note').value = item.note || '';
+      document.getElementById('inline-add-venue-row').classList.add('hidden');
+      document.getElementById('inline-add-venue-input').value = '';
+
+      updateEditPreview();
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingDate = null;
+    }
+
+    function updateEditPreview() {
+      const s1 = document.getElementById('edit-slot1').checked;
+      const s2 = document.getElementById('edit-slot2').checked;
+      const meta = getDayMeta({ slot1: s1, slot2: s2 });
+      const badge = document.getElementById('edit-status-preview');
+      badge.textContent = `${meta.status} (${meta.hours}h)`;
+      badge.className = `px-2 py-0.5 rounded text-[11px] font-medium border tabular ${getStatusBadgeClass(meta.status)}`;
+
+      document.getElementById('edit-slot1-card').classList.toggle('border-[#2b9488]', s1);
+      document.getElementById('edit-slot2-card').classList.toggle('border-[#2b9488]', s2);
+    }
+
+    function saveEditModal() {
+      if (!editingDate) return;
+      const item = schedule.find((d) => d.date === editingDate);
+      if (!item) return;
+
+      const s1 = document.getElementById('edit-slot1').checked;
+      const s2 = document.getElementById('edit-slot2').checked;
+      let venue = document.getElementById('edit-venue').value || null;
+      const note = document.getElementById('edit-note').value.trim();
+
+      if (!s1 && !s2) {
+        venue = null;
+      }
+
+      item.slot1 = s1;
+      item.slot2 = s2;
+      item.venue = venue;
+      item.note = note;
+      if (venue) lastUsedVenue = venue;
+
+      renderAll();
+      saveState();
+      closeEditModal();
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Jour', 'Établissement', '21:00-22:00', '22:00-23:00', 'Heures réservées', 'État', 'Note'];
+      const rows = schedule.map((item) => {
+        const meta = getDayMeta(item);
+        return [
+          item.date,
+          item.day,
+          item.venue || '',
+          item.slot1 ? 'Réservé' : 'Libre',
+          item.slot2 ? 'Réservé' : 'Libre',
+          meta.hours,
+          meta.status,
+          item.note || '',
+        ]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(';');
+      });
+
+      const csv = '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Tournoi_Ramadan_2027_Reservations.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function backupJSON() {
+      const payload = {
+        app: 'Tournoi Ramadan 2027',
+        exportedAt: new Date().toISOString(),
+        venues,
+        schedule,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Tournoi_Ramadan_2027_Backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée.');
+    }
+
+    function handleRestoreJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.schedule) || parsed.schedule.length !== 30) {
+            showToast('Fichier JSON invalide.');
+            return;
+          }
+          if (Array.isArray(parsed.venues)) {
+            venues = parsed.venues;
+          }
+          schedule = parsed.schedule;
+          renderAll();
+          saveState();
+          showToast('Données restaurées avec succès.');
+        } catch (err) {
+          console.error(err);
+          showToast('Erreur de lecture du fichier JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderSummary();
+      const tableEl = document.getElementById('table-container');
+      const calEl = document.getElementById('calendar-container');
+      const synEl = document.getElementById('synthese-container');
+
+      tableEl.classList.add('hidden');
+      calEl.classList.add('hidden');
+      synEl.classList.add('hidden');
+
+      if (viewMode === 'table') {
+        tableEl.classList.remove('hidden');
+        renderTable();
+      } else if (viewMode === 'calendar') {
+        calEl.classList.remove('hidden');
+        renderCalendar();
+      } else {
+        synEl.classList.remove('hidden');
+        renderSynthese();
+      }
+      renderVenuesModalList();
+    }
+
+    function bindEvents() {
+      window.addEventListener('online', () => {
+        if (currentUser && stateDocRef) setSyncStatus('synced', 'Synchronisé');
+      });
+      window.addEventListener('offline', () => {
+        setSyncStatus('offline', 'Hors ligne');
+      });
+
+      document.querySelectorAll('.status-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterStatus = btn.getAttribute('data-status');
+          document.querySelectorAll('.status-tab').forEach((b) => {
+            b.classList.remove('bg-white', 'text-zinc-900', 'border-zinc-200/80');
+            b.classList.add('text-zinc-600', 'border-transparent');
+          });
+          btn.classList.add('bg-white', 'text-zinc-900', 'border-zinc-200/80');
+          btn.classList.remove('text-zinc-600', 'border-transparent');
+          renderAll();
+        });
+      });
+
+      document.getElementById('filter-venue').addEventListener('change', (e) => {
+        filterVenue = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderAll();
+      });
+
+      const btnTable = document.getElementById('view-table');
+      const btnCal = document.getElementById('view-calendar');
+      const btnSyn = document.getElementById('view-synthese');
+      const setActiveViewTab = (mode) => {
+        viewMode = mode;
+        const tabs = [
+          { el: btnTable, key: 'table' },
+          { el: btnCal, key: 'calendar' },
+          { el: btnSyn, key: 'synthese' },
+        ];
+        tabs.forEach(({ el, key }) => {
+          if (key === mode) {
+            el.classList.add('bg-white', 'text-zinc-900', 'border-zinc-200/80');
+            el.classList.remove('text-zinc-600', 'border-transparent');
+          } else {
+            el.classList.remove('bg-white', 'text-zinc-900', 'border-zinc-200/80');
+            el.classList.add('text-zinc-600', 'border-transparent');
+          }
+        });
+        renderAll();
+      };
+      btnTable.addEventListener('click', () => setActiveViewTab('table'));
+      btnCal.addEventListener('click', () => setActiveViewTab('calendar'));
+      btnSyn.addEventListener('click', () => setActiveViewTab('synthese'));
+
+      // Backup / Restore JSON & CSV
+      document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
+      const restoreInput = document.getElementById('input-restore-json');
+      document.getElementById('btn-restore-json').addEventListener('click', () => restoreInput.click());
+      restoreInput.addEventListener('change', (e) => {
+        handleRestoreJSON(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+      // Edit modal
+      document.getElementById('edit-close').addEventListener('click', closeEditModal);
+      document.getElementById('edit-cancel').addEventListener('click', closeEditModal);
+      document.getElementById('edit-save').addEventListener('click', saveEditModal);
+      document.getElementById('edit-slot1').addEventListener('change', updateEditPreview);
+      document.getElementById('edit-slot2').addEventListener('change', updateEditPreview);
+      document.getElementById('edit-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'edit-modal') closeEditModal();
+      });
+
+      document.getElementById('btn-toggle-inline-venue').addEventListener('click', () => {
+        const row = document.getElementById('inline-add-venue-row');
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) {
+          document.getElementById('inline-add-venue-input').focus();
+        }
+      });
+      const handleInlineAdd = () => {
+        const input = document.getElementById('inline-add-venue-input');
+        const res = addVenue(input.value);
+        if (res.ok) {
+          populateEditVenueSelect(res.name);
+          input.value = '';
+          document.getElementById('inline-add-venue-row').classList.add('hidden');
+        }
+      };
+      document.getElementById('inline-add-venue-save').addEventListener('click', handleInlineAdd);
+      document.getElementById('inline-add-venue-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleInlineAdd();
+        }
+      });
+
+      // Venues manager modal
+      const venuesModal = document.getElementById('venues-modal');
+      const closeVenuesModal = () => {
+        venuesModal.classList.add('hidden');
+        venuesModal.classList.remove('flex');
+        document.getElementById('venue-error').classList.add('hidden');
+      };
+      document.getElementById('btn-open-venues').addEventListener('click', () => {
+        renderVenuesModalList();
+        venuesModal.classList.remove('hidden');
+        venuesModal.classList.add('flex');
+        document.getElementById('new-venue-input').focus();
+      });
+      document.getElementById('venues-close').addEventListener('click', closeVenuesModal);
+      document.getElementById('venues-done').addEventListener('click', closeVenuesModal);
+      venuesModal.addEventListener('click', (e) => {
+        if (e.target.id === 'venues-modal') closeVenuesModal();
+      });
+
+      const handleAddVenueModal = () => {
+        const input = document.getElementById('new-venue-input');
+        const err = document.getElementById('venue-error');
+        const res = addVenue(input.value);
+        if (!res.ok) {
+          err.textContent = res.error;
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        input.value = '';
+      };
+      document.getElementById('btn-add-venue').addEventListener('click', handleAddVenueModal);
+      document.getElementById('new-venue-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddVenueModal();
+        }
+      });
+
+      // Delete venue confirm modal
+      const delModal = document.getElementById('delete-venue-modal');
+      document.getElementById('delete-venue-cancel').addEventListener('click', () => {
+        pendingDeleteVenue = null;
+        delModal.classList.add('hidden');
+        delModal.classList.remove('flex');
+      });
+      document.getElementById('delete-venue-confirm').addEventListener('click', () => {
+        if (pendingDeleteVenue) deleteVenue(pendingDeleteVenue);
+        pendingDeleteVenue = null;
+        delModal.classList.add('hidden');
+        delModal.classList.remove('flex');
+      });
+
+      // Reset modal
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('reset-cancel').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('reset-confirm').addEventListener('click', () => {
+        venues = [...DEFAULT_VENUES];
+        schedule = INITIAL_SCHEDULE.map((d) => ({ ...d }));
+        filterStatus = 'Tous';
+        filterVenue = 'ALL';
+        searchQuery = '';
+        renderAll();
+        saveState();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeEditModal();
+          closeVenuesModal();
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          delModal.classList.add('hidden');
+          delModal.classList.remove('flex');
+        }
+      });
+    }
+
+    bindEvents();
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
